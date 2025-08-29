@@ -3,10 +3,16 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gb.gamesblocker.AppController">
    <children>
       <Circle fx:id="CircleStatus" fill="#c5cdbe" layoutX="201.0" layoutY="249.0" onMouseClicked="#switchBlock" radius="100.0" stroke="BLACK" strokeType="INSIDE" />
       <Label fx:id="labelStatus" alignment="CENTER" layoutX="156.0" layoutY="380.0" prefHeight="48.0" prefWidth="91.0" text="Disabled" />
+      <Label fx:id="clockLabel" alignment="CENTER" layoutX="145.0" layoutY="30.0" prefHeight="48.0" prefWidth="113.0">
+         <font>
+            <Font size="24.0" />
+         </font>
+      </Label>
    </children>
 </AnchorPane>

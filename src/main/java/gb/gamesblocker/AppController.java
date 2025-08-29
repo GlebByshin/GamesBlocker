@@ -1,12 +1,20 @@
 package gb.gamesblocker;
 
 import gb.gamesblocker.Blocker.BlockerUtil;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.util.Duration;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Timer;
 
 public class AppController {
     @FXML
@@ -14,11 +22,32 @@ public class AppController {
 
     @FXML
     private Label labelStatus;
+    @FXML
+    private Label clockLabel;
 
     private static volatile boolean blocked = false; // volatile для потокобезопасности
     private final BlockerUtil blockerUtil = new BlockerUtil();
     private Thread killerThread;
 
+     private Timeline timeline;
+    private int secondsElapsed = 0; // Счетчик секунд
+    @FXML
+    void initialize() {
+        // Начальная инициализация UI
+        CircleStatus.setFill(Color.LIGHTGRAY);
+        labelStatus.setText("Disabled");
+         timeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), _ -> {
+                    // Увеличиваем счетчик секунд
+                    secondsElapsed++;
+                    // Преобразуем секунды в формат HH:mm:ss
+                    LocalTime time = LocalTime.of(secondsElapsed / 3600, (secondsElapsed % 3600) / 60, secondsElapsed % 60);
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+                    clockLabel.setText(time.format(formatter));
+                })
+        );
+        timeline.setCycleCount(Animation.INDEFINITE); // Бесконечный цикл
+    }
     @FXML
     void switchBlock(MouseEvent event) {
         if (!blocked) {
@@ -28,6 +57,8 @@ public class AppController {
 
             // Запускаем поток, если он еще не создан
             if (killerThread == null || !killerThread.isAlive()) {
+
+                timeline.play(); // Запускаем тайме
                 killerThread = new Thread(() -> {
                     while (blocked) { // Проверяем blocked в цикле
                         blockerUtil.block(true); // Блокируем Steam
@@ -43,6 +74,8 @@ public class AppController {
                 killerThread.start();
             }
         } else {
+            secondsElapsed = 0;
+            timeline.stop();
             CircleStatus.setFill(Color.LIGHTGRAY);
             labelStatus.setText("Disabled");
             blocked = false; // Отключаем блокировку
@@ -52,10 +85,5 @@ public class AppController {
         }
     }
 
-    @FXML
-    void initialize() {
-        // Начальная инициализация UI
-        CircleStatus.setFill(Color.LIGHTGRAY);
-        labelStatus.setText("Disabled");
-    }
+
 }
