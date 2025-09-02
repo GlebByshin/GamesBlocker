@@ -4,13 +4,13 @@ import javafx.scene.control.Alert;
 
 import javax.management.Notification;
 import javax.swing.*;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Properties;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -76,4 +76,62 @@ public class BlockerUtil {
         }
         return new ArrayList<>(blockedProcesses);
     }
+    public void removeBlocker(String value) {
+        try {
+            Properties props = new Properties();
+            File file = new File("src/main/resources/gb/gamesblocker/application.properties");
+            FileInputStream in = new FileInputStream(file);
+            props.load(in);
+            in.close();
+
+            // ищем ключ по значению
+            String keyToRemove = null;
+            for (String key : props.stringPropertyNames()) {
+                if (props.getProperty(key).equals(value)) {
+                    keyToRemove = key;
+                    break;
+                }
+            }
+
+            if (keyToRemove != null) {
+                props.remove(keyToRemove);
+            }
+
+            FileOutputStream out = new FileOutputStream(file);
+            props.store(out, null);
+            out.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    public void addBlocker(String value) {
+        try {
+            Properties props = new Properties();
+            File file = new File("src/main/resources/gb/gamesblocker/application.properties");
+
+            // Загружаем существующие свойства
+            if (file.exists()) {
+                try (FileInputStream in = new FileInputStream(file)) {
+                    props.load(in);
+                }
+            }
+
+            // Индекс для нового ключа
+            int currentIndex = props.size();
+
+            // Добавляем новую запись
+            props.setProperty("blocked.process" + currentIndex, value);
+
+            // Сохраняем обратно
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                props.store(out, null);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
 }
