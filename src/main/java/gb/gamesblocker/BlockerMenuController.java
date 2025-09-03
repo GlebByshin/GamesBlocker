@@ -51,8 +51,9 @@ public class BlockerMenuController {
         for (String s:blockerUtil.getBlockers()) {
             HBox hBox = new HBox();
             Label label = new Label(s);
-            Button button = new Button(s);
+            Button button = new Button("Remove");
             hBox.getChildren().addAll(label, button);
+            button.setLayoutX(200);
             hBox.setSpacing(10);
             vBox.getChildren().add(hBox);
             button.setOnMouseClicked(event -> {
@@ -89,5 +90,9 @@ public class BlockerMenuController {
         }
         stage.setScene(scene);
         stage.show();
+    }
+
+    public void hideAddingPane(javafx.scene.input.MouseEvent mouseEvent) {
+        addingPane.setVisible(false);
     }
 }

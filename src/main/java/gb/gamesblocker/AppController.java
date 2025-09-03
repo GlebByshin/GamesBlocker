@@ -41,8 +41,6 @@ public class AppController {
     @FXML
     void initialize() {
         // Начальная инициализация UI
-        CircleStatus.setFill(Color.LIGHTGRAY);
-        labelStatus.setText("Disabled");
          timeline = new Timeline(
                 new KeyFrame(Duration.seconds(1), _ -> {
                     secondsElapsed++;
@@ -96,6 +94,7 @@ public class AppController {
 
     @FXML
     void settingsClick(MouseEvent event) throws IOException {
+        blocked = false;
         Stage stage = (Stage) labelStatus.getScene().getWindow();
         FXMLLoader fxmlLoader = new FXMLLoader(BlockerMenuController.class.getResource("BlockersMenu.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 400, 600);
